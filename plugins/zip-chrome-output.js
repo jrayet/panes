@@ -12,7 +12,7 @@ export function zipChromeOutput(version) {
         closeBundle() {
             if (!outDir?.endsWith('chrome')) return
             const absOut = path.resolve(outDir)
-            const zipName = `re-start-chrome-v${version}.zip`
+            const zipName = `panes-chrome-v${version}.zip`
             const zipPath = path.join(absOut, zipName)
             if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath)
             execSync(`zip -r "${zipPath}" .`, { cwd: absOut })

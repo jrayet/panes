@@ -1,8 +1,8 @@
 {
-    "name": "re-start",
+    "name": "panes",
     "version": "1.6.2",
     "manifest_version": 3,
-    "description": "a tui-style startpage/new tab page.",
+    "description": "a tui-style tiled startpage/new tab page.",
     "chrome_url_overrides": {
         "newtab": "index.html"
     },
@@ -16,7 +16,7 @@
     },
     "browser_specific_settings": {
         "gecko": {
-            "id": "re-start@refact0r.dev",
+            "id": "panes@jrayet.github.io",
             "data_collection_permissions": {
                 "required": ["none"]
             }

@@ -1,14 +1,14 @@
 # panes
 
-a tui-style browser startpage paired with a matching pure-css Safari user stylesheet for DuckDuckGo, built with Svelte. Forked and heavily customized from [refact0r/re-start](https://github.com/refact0r/re-start).
+a tui-style tiled browser startpage paired with a matching pure-css Safari user stylesheet for DuckDuckGo, built with Svelte. Forked and heavily customized from [refact0r/re-start](https://github.com/refact0r/re-start).
 
-**live page:** <https://jrayet.github.io/re-start/>
+**live page:** <https://jrayet.github.io/panes/>
 
 <img width="1732" height="1078" alt="Screenshot 2026-12-15 at 17 56 01" src="https://github.com/user-attachments/assets/e29c8fcc-b700-42ae-bc6f-5d2a6c79f528" /><img width="1776" height="1122" alt="Screenshot 2026-12-15 at 17 53 39" src="https://github.com/user-attachments/assets/2c9b9ff1-082c-41f0-8c9a-771c3d67f602" /><img width="1776" height="1122" alt="Screenshot 2026-12-15 at 17 54 17" src="https://github.com/user-attachments/assets/082ed5d7-cca7-4c40-a8da-c16ba2eee3a3" /><img width="1776" height="1122" alt="Screenshot 2026-12-15 at 17 54 41" src="https://github.com/user-attachments/assets/f09c8595-62de-4c7a-b840-1063782d183d" />
 
 ## what's included
 
-### startpage (`re-start`)
+### startpage (`panes`)
 - **auto ivory / gruvbox theme** — follows system light/dark mode (`#faf9f5` Ivory light, `#282828` Gruvbox dark) with `Geist Mono Variable`, flat `2px` borders (`4px` accent highlight on hover/focus), and Safari-native `Start Page` tab icon & title.
 - **DuckDuckGo search bar** — inline `all` / `images` toggle that launches directly into Web or Images search.
 - **modular widget catalog** — open **settings** (hover bottom-right corner) to add, duplicate, reorder, resize (`auto` / `half` / `full`), or remove widgets:
@@ -31,7 +31,7 @@ Zero-extension CSS reskin of DuckDuckGo (`start.duckduckgo.com`, Web results, an
 
 ### 1. set the startpage as your homepage / new tab
 1. Open **Safari → Settings (`⌘,`) → General**.
-2. Set **Homepage** to `https://jrayet.github.io/re-start/`.
+2. Set **Homepage** to `https://jrayet.github.io/panes/`.
 3. Set **New windows open with** and **New tabs open with** to **Homepage**.
 
 ### 2. apply the DuckDuckGo user stylesheet

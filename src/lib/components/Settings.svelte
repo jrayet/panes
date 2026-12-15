@@ -150,7 +150,7 @@
         const url = URL.createObjectURL(blob)
         const a = document.createElement('a')
         a.href = url
-        a.download = 're-start-settings.json'
+        a.download = 'panes-settings.json'
         a.click()
         URL.revokeObjectURL(url)
     }
@@ -1316,13 +1316,19 @@
                 style="display: none;"
             />
             <div class="version">
-                re-start{#if version}&nbsp;v{version}{/if} •
-                <a href="https://github.com/refact0r/re-start" target="_blank"
+                panes{#if version}&nbsp;v{version}{/if} •
+                <a href="https://github.com/jrayet/panes" target="_blank"
                     ><span class="bracket">[</span><span class="action-text"
                         >github</span
                     ><span class="bracket">]</span></a
                 >
-                • made with ❤️ by
+                • forked from
+                <a href="https://github.com/refact0r/re-start" target="_blank"
+                    ><span class="bracket">[</span><span class="action-text"
+                        >re-start</span
+                    ><span class="bracket">]</span></a
+                >
+                by
                 <a href="https://refact0r.dev" target="_blank"
                     ><span class="bracket">[</span><span class="action-text"
                         >refact0r</span
