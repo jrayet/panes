@@ -58,7 +58,6 @@
             >
                 all
             </button>
-            <span class="mode-sep" aria-hidden="true">|</span>
             <button
                 type="button"
                 class:active={mode === 'images'}
@@ -101,19 +100,14 @@
     .mode-toggle {
         display: inline-flex;
         align-items: center;
-        gap: 0.5ch;
+        gap: 0.25ch;
         flex-shrink: 0;
-    }
-    .mode-sep {
-        color: var(--txt-3);
-        font-size: 0.875rem;
-        line-height: 1.4;
-        user-select: none;
     }
     .mode-toggle button {
         padding: 0.15rem 0.5rem;
         font-size: 0.875rem;
         color: var(--txt-3);
+        background: transparent;
         line-height: 1.4;
     }
     .mode-toggle button:hover {
