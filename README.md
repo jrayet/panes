@@ -43,7 +43,6 @@ Zero-extension CSS reskin of DuckDuckGo (`start.duckduckgo.com`, Web results, an
 ### 2. apply the DuckDuckGo user stylesheet
 1. Download [`safari/ddg-minimal.css`](safari/ddg-minimal.css) (e.g. save it to `~/Documents/ddg-minimal.css`).
 2. Open **Safari → Settings (`⌘,`) → Advanced → Style sheet → Other…** and select `ddg-minimal.css`.
-3. *(Optional)* Enable **Infinite Scroll** at <https://duckduckgo.com/settings> if you want Web results to auto-load like Images.
 
 ## development / build from source
 
