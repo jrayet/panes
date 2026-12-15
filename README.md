@@ -1,53 +1,68 @@
 # re-start
 
-a tui-style browser startpage, built with svelte.
+a tui-style browser startpage paired with a matching pure-css Safari user stylesheet for DuckDuckGo, built with Svelte. Forked and heavily customized from [refact0r/re-start](https://github.com/refact0r/re-start).
 
-features:
+**live page:** <https://jrayet.github.io/re-start/>
 
-- task list with multiple backend options (local, todoist, google tasks (chrome only))
-- smart task input with natural date and project parsing
-- weather summary (from open-meteo)
-- customizable quick links with icons
-- stats (load time, ping, fps, viewport size)
-- multiple color themes
-- custom css support
-- performant & lightweight (loads in <50ms)
+<!-- Replace or add screenshots under files/ -->
+<!--
+![startpage light](files/startpage-light.png)
+![startpage dark](files/startpage-dark.png)
+![duckduckgo results](files/ddg-results.png)
+![duckduckgo images](files/ddg-images.png)
+-->
 
-<img alt="screenshot" src="files/screenshot.png" />
+## what's included
 
-## installation
+### startpage (`re-start`)
+- **auto ivory / gruvbox theme** — follows system light/dark mode (`#faf9f5` Ivory light, `#282828` Gruvbox dark) with `Geist Mono Variable`, flat `2px` borders (`4px` accent highlight on hover/focus), and Safari-native `Start Page` tab icon & title.
+- **DuckDuckGo search bar** — inline `all` / `images` toggle that launches directly into Web or Images search.
+- **modular widget catalog** — open **settings** (hover bottom-right corner) to add, duplicate, reorder, resize (`auto` / `half` / `full`), or remove widgets:
+  - `search`, `datetime` (multi-timezone), `stats`, `weather` (with Nothing OS dot-matrix weather icon), `tasks` (local / Todoist / Google Tasks with natural date parsing), `links` (with Simple Icons + hotkeys)
+  - `solar clock` (sun arc & daylight progress), `calendar`, `countdown` (`name DDMMYYYY`), `pomodoro`, `scratchpad`, and `custom` (sandboxed HTML/CSS)
+- **vim-style keyboard navigation**:
+  - `h` / `j` / `k` / `l` — move between cards (and between items once inside a card)
+  - `Enter` — enter the selected card / activate focused item
+  - `Esc` — exit card, unfocus search/inputs, or clear selection
+  - `/` — focus search bar · `a` — new task (inside Tasks) · `e` — edit focused task
 
-### firefox
+### DuckDuckGo Safari user stylesheet ([`safari/ddg-minimal.css`](safari/ddg-minimal.css))
+Zero-extension CSS reskin of DuckDuckGo (`start.duckduckgo.com`, Web results, and Images) to match the startpage:
+- Same auto Ivory Light / Gruvbox Dark palette, embedded `Geist Mono Variable` (`data:` woff2 URI), `30px` edge padding, and `1400px` centered board.
+- Variable-width justified flexbox result rows with unified whole-card click targets, theme-native `01`/`02`/`03` rank badges, and full-width sitelink hero cards.
+- Matching `all` / `images` toggle inside the search bar, full-width `more results` / `show more` buttons, staggered card fade-in, fixed bottom scroll fade, and hidden scrollbars.
+- Pure-CSS 3-row ASCII clock spinner replacing DuckDuckGo's loading indicators.
 
-1. go to <https://addons.mozilla.org/en-US/firefox/addon/d004c62a8aed4f3b8ddd/>.
-2. click "Add to Firefox".
-3. make sure to click "Add" and "Keep Changes" when prompted.
+## Safari setup
 
-### chrome/edge
+### 1. set the startpage as your homepage / new tab
+1. Open **Safari → Settings (`⌘,`) → General**.
+2. Set **Homepage** to `https://jrayet.github.io/re-start/`.
+3. Set **New windows open with** and **New tabs open with** to **Homepage**.
 
-1. go to <https://chromewebstore.google.com/detail/re-start/fdodcmjeojbmcgmhcgcelffcekhicnop>.
-2. click "Add to [Browser]".
-3. make sure to click "Add extension" and "Keep it" when prompted.
-
-## usage tips/info
-
-- settings
-  - hover over the top right corner to see the settings button.
-  - to get your todoist api token, go to <https://app.todoist.com/app/settings/integrations/developer>.
-  - drag the "=" to reorder links in the settings.
-- tasks
-  - you can force refresh the task/weather widgets by clicking the top left panel labels
-  - the 'x tasks' text is a clickable link to either <https://app.todoist.com/app> or <https://tasks.google.com>.
-  - when adding tasks, you can add due dates by typing naturally like "tmrw", "friday", "dec 25", "jan 1 3pm", etc.
-  - assign tasks to projects/lists by typing `#projectname` anywhere in the task input.
-  - completed tasks are hidden after 5 minutes.
-- the ping stat measures how long a request to <https://www.google.com/generate_204> takes. don't take it too seriously.
-- here's a matching [firefox color theme](https://color.firefox.com/?theme=XQAAAAK3BAAAAAAAAABBqYhm849SCicxcUhA3DJozHnOMuotJJDtxcajvY2nrbwtWf53IW6FuMhmsQBmHjQtYV0LyoGIJnESUiSA8WGCMfXU1SYqmE_CaU8iA8bQXAYc2jrXIT6bjoi8T-cSTCi2_9o7kcESfauVKnMZKEKJIeeuT9qsP4Z_T2ya4LBqvZWjm1-pHOmWMq1OU0wrgs4bkzHQWozn4dcm22eBmWyWR55FkcmEsPvvHzhHCZ2ZMQrPXQqrOBLr79GTkJUGa5oslhWTp2LYqdD2gNQ1a8_c5-F91bPVmQerXZWpp-OZ11D1Ai6t1ydqjbVKD3RrGXYJwhcQaAxCKa_ft4VoGrVBq8AXYeJOZdXuOxnYXGhOXXSK_NybBfJLm-2W28qSSdoiW0pTL-iFan3xQQeC0WlSrnRYrRjh7HkgLuI-Ft8Fq5kNC7nVXoo8j9Ml_q2AO_RhE116j_MECbspxaJP58juayX_wNty3V2g5zUsf0gSqpEWGT02oZAF2z6LABKRWTO28wIoMUDvj9WAQGsup95WAmNW7g4WMEIgaiJhmBz9koq0wV7gHQtJB_0x2lJ7WQ488bJi8LvqnW-VT3kZ3GJtyv-yXmRJ)!
+### 2. apply the DuckDuckGo user stylesheet
+1. Download [`safari/ddg-minimal.css`](safari/ddg-minimal.css) (e.g. save it to `~/Documents/ddg-minimal.css`).
+2. Open **Safari → Settings (`⌘,`) → Advanced → Style sheet → Other…** and select `ddg-minimal.css`.
+3. *(Optional)* Enable **Infinite Scroll** at <https://duckduckgo.com/settings> if you want Web results to auto-load like Images.
 
 ## development / build from source
 
-1. clone this repo.
-2. run `npm i` (you must have node.js).
-3. run `npm run dev` to run just the webpage in dev mode at `http://localhost:5173`.
-4. run `npm run watch` to build the extension and watch for changes. this can be used with `web-ext run` to test in firefox.
-5. run `npm run build:firefox` or `npm run build:chrome:prod` to build for production. the built extension will output to `dist/firefox` or `dist/chrome` respectively.
+1. Clone this repo and install dependencies:
+   ```bash
+   npm install
+   ```
+2. Run locally in dev mode (`http://localhost:5173`):
+   ```bash
+   npm run dev
+   ```
+3. Run unit tests and production build:
+   ```bash
+   npm test
+   npm run build
+   ```
+
+## credits
+
+- Upstream startpage: [refact0r/re-start](https://github.com/refact0r/re-start)
+- Font: [Geist Mono](https://vercel.com/font)
+- Weather data: [Open-Meteo](https://open-meteo.com/)
