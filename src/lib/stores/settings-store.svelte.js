@@ -30,7 +30,7 @@ let defaultSettings = {
     font: 'Geist Mono Variable',
     fontWeight: 400,
     currentTheme: 'auto',
-    tabTitle: '~',
+    tabTitle: 'Start Page',
     taskBackend: 'local',
     todoistApiToken: '',
     googleTasksSignedIn: false,
@@ -165,6 +165,9 @@ export function normalizeSettings(parsed) {
     }
     if (parsed.font === 'JetBrains Mono') {
         merged.font = defaultSettings.font
+    }
+    if (parsed.tabTitle === '~' || parsed.tabTitle === 'new tab') {
+        merged.tabTitle = defaultSettings.tabTitle
     }
     // migrate old showLinkIcons boolean to linkIconMode
     if ('showLinkIcons' in parsed) {

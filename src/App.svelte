@@ -21,7 +21,6 @@
     import { findSpatialNeighbor } from './lib/utils/spatial-nav.js'
     import { saveSettings } from './lib/stores/settings-store.svelte.js'
     import { isChrome } from './lib/utils/browser-detect.js'
-    import iconSvg from '/public/icon.svg?raw'
 
     let showSettings = $state(false)
     let searchRef = $state(null)
@@ -291,15 +290,6 @@
             'theme-' + (themeName || defaultTheme)
     }
 
-    function updateFavicon() {
-        const style = getComputedStyle(document.documentElement)
-        const bg = style.getPropertyValue('--bg-1').trim() || '#141414'
-        const fg = style.getPropertyValue('--txt-2').trim() || '#aeaeae'
-        const svg = iconSvg.replace('#141414', bg).replace('#aeaeae', fg)
-        const link = document.querySelector('link[rel="icon"]')
-        if (link) link.href = 'data:image/svg+xml,' + encodeURIComponent(svg)
-    }
-
     function applyCustomThemeColors(colors) {
         let styleEl = document.getElementById('custom-theme-vars')
         if (!styleEl) {
@@ -335,16 +325,14 @@
     $effect(() => {
         const _dark = systemDark
         applyTheme(settings.currentTheme)
-        updateFavicon()
     })
 
     $effect(() => {
         applyCustomThemeColors(settings.customThemeColors)
-        updateFavicon()
     })
 
     $effect(() => {
-        document.title = settings.tabTitle || '~'
+        document.title = settings.tabTitle || 'Start Page'
     })
 
     $effect(() => {

@@ -886,7 +886,7 @@
                     id="tab-title"
                     type="text"
                     bind:value={settings.tabTitle}
-                    placeholder="~"
+                    placeholder="Start Page"
                 />
             </div>
 
