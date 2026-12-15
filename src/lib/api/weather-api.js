@@ -4,11 +4,11 @@ import descriptions from '../../assets/descriptions.json'
  * OpenMeteo Weather API client with data processing utilities
  */
 class WeatherAPI {
-    constructor() {
+    constructor(cacheKey = 'weather_data') {
         this.baseUrl = 'https://api.open-meteo.com/v1/forecast'
         this.airQualityUrl =
             'https://air-quality-api.open-meteo.com/v1/air-quality'
-        this.cacheKey = 'weather_data'
+        this.cacheKey = cacheKey
         this.cacheExpiry = 15 * 60 * 1000
     }
 

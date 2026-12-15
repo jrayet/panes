@@ -4,6 +4,7 @@
         parsed = $bindable(null),
         parsedProject = null,
         placeholder = 'new task',
+        ariaLabel = 'Add task',
         disabled = false,
         loading = false,
         show = false,
@@ -115,7 +116,7 @@
             oninput={handleInput}
             onscroll={syncScroll}
             disabled={disabled || loading}
-            aria-label="Add task"
+            aria-label={ariaLabel}
             autocomplete="off"
         />
     </div>

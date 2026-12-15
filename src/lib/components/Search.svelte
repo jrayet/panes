@@ -2,6 +2,8 @@
     import { onMount } from 'svelte'
     import { settings } from '../stores/settings-store.svelte.js'
 
+    let { widget = null, class: className = '' } = $props()
+
     let query = $state('')
     let mode = $state('all')
     let inputEl = $state(null)
@@ -34,22 +36,15 @@
 
         window.location.assign(`https://duckduckgo.com/?${params.toString()}`)
     }
-
-    function handleInputKeydown(event) {
-        if (event.key === 'Escape') {
-            inputEl?.blur()
-        }
-    }
 </script>
 
-<div class="panel-wrapper">
+<div class="panel-wrapper {className}">
     <form class="panel" onsubmit={handleSubmit} role="search">
         <span class="prompt" aria-hidden="true">&gt;</span>
         <input
             bind:this={inputEl}
             type="text"
             bind:value={query}
-            onkeydown={handleInputKeydown}
             placeholder="search duckduckgo..."
             aria-label="Search DuckDuckGo"
             autocomplete="off"
@@ -63,6 +58,7 @@
             >
                 all
             </button>
+            <span class="mode-sep" aria-hidden="true">|</span>
             <button
                 type="button"
                 class:active={mode === 'images'}
@@ -81,11 +77,7 @@
         align-items: center;
         gap: 1ch;
         height: 50px;
-        padding: 0 1.5rem;
-        transition: border-color 120ms ease;
-    }
-    .panel:focus-within {
-        border-color: var(--txt-4);
+        padding: 0 1.25rem;
     }
     .prompt {
         color: var(--txt-3);
@@ -109,23 +101,28 @@
     .mode-toggle {
         display: inline-flex;
         align-items: center;
-        gap: 2px;
-        padding: 2px;
-        border: 1px solid var(--bg-3);
-        background: var(--bg-2);
+        gap: 0.5ch;
         flex-shrink: 0;
     }
+    .mode-sep {
+        color: var(--txt-3);
+        font-size: 0.875rem;
+        line-height: 1.4;
+        user-select: none;
+    }
     .mode-toggle button {
-        padding: 0.15rem 0.6rem;
+        padding: 0.15rem 0.5rem;
         font-size: 0.875rem;
         color: var(--txt-3);
         line-height: 1.4;
     }
     .mode-toggle button:hover {
-        color: var(--txt-2);
-    }
-    .mode-toggle button.active {
-        background: var(--bg-3);
         color: var(--txt-1);
+    }
+    .mode-toggle button.active,
+    .mode-toggle button.active:hover {
+        background: var(--txt-4);
+        color: var(--bg-1);
+        font-weight: 400;
     }
 </style>

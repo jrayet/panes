@@ -16,6 +16,17 @@
     box-sizing: border-box;
 }
 
+::selection {
+    background: var(--txt-4);
+    color: var(--bg-1);
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 body {
     margin: 0;
     padding: 0;
@@ -61,11 +72,37 @@ button {
 }
 
 .panel {
-    padding: 1.5rem;
-    border: 2px solid var(--bg-3);
+    padding: 1.25rem;
+    border: 2px solid var(--panel-border, var(--bg-3));
     overflow: hidden;
     width: 100%;
-    min-width: 8rem;
+    min-width: 0;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.panel:hover,
+.panel:focus-within,
+.panel-wrapper.nav-selected > .panel,
+.panel-wrapper.nav-entered > .panel {
+    border-color: var(--txt-4);
+    box-shadow: inset 0 0 0 2px var(--txt-4);
+}
+
+.panel a.nav-item-active,
+.panel button.nav-item-active,
+.panel a:focus-visible,
+.panel button:focus-visible {
+    outline: 2px solid var(--txt-4);
+    outline-offset: 2px;
+}
+
+.board > .panel-wrapper.w-full {
+    flex: 1 0 100%;
+}
+
+.board > .panel-wrapper.w-half {
+    flex: 1 1 min(calc(50% - 0.5rem), 100%);
+    min-width: min(17rem, 100%);
 }
 
 .panel-label,

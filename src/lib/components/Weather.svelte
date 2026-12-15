@@ -2,8 +2,9 @@
     import { onMount, onDestroy, untrack } from 'svelte'
     import WeatherAPI from '../api/weather-api.js'
     import { settings } from '../stores/settings-store.svelte.js'
+    import WeatherIcon from './WeatherIcon.svelte'
 
-    let { class: className = '' } = $props()
+    let { widget = null, class: className = '' } = $props()
 
     let current = $state(null)
     let forecast = $state([])
@@ -12,7 +13,22 @@
     let initialLoad = $state(true)
     let prevForecastMode = $state(settings.forecastMode)
 
-    const weatherAPI = new WeatherAPI()
+    const hasCustomCoords = $derived(
+        widget?.config?.latitude != null &&
+            widget?.config?.latitude !== '' &&
+            !Number.isNaN(Number(widget?.config?.latitude)) &&
+            widget?.config?.longitude != null &&
+            widget?.config?.longitude !== '' &&
+            !Number.isNaN(Number(widget?.config?.longitude))
+    )
+
+    function getWeatherAPI() {
+        const key =
+            hasCustomCoords && widget?.id
+                ? `weather_data_${widget.id}`
+                : 'weather_data'
+        return new WeatherAPI(key)
+    }
 
     function handleVisibilityChange() {
         if (document.visibilityState === 'visible') {
@@ -21,8 +37,12 @@
     }
 
     $effect(() => {
-        const lat = settings.latitude
-        const lon = settings.longitude
+        const lat = hasCustomCoords
+            ? Number(widget?.config?.latitude)
+            : settings.latitude
+        const lon = hasCustomCoords
+            ? Number(widget?.config?.longitude)
+            : settings.longitude
         const locationMode = settings.locationMode
         const tempUnit = settings.tempUnit
         const speedUnit = settings.speedUnit
@@ -39,7 +59,7 @@
         // Clear cache if forecast mode changed
         if (untrack(() => prevForecastMode) !== forecastMode) {
             prevForecastMode = forecastMode
-            weatherAPI.clearCache()
+            getWeatherAPI().clearCache()
         }
 
         refreshWeather()
@@ -73,10 +93,15 @@
 
     export async function loadWeather() {
         loading = true
-        let lat = settings.latitude
-        let lon = settings.longitude
+        const weatherAPI = getWeatherAPI()
+        let lat = hasCustomCoords
+            ? Number(widget.config.latitude)
+            : settings.latitude
+        let lon = hasCustomCoords
+            ? Number(widget.config.longitude)
+            : settings.longitude
 
-        if (settings.locationMode === 'auto') {
+        if (!hasCustomCoords && settings.locationMode === 'auto') {
             try {
                 const location = await getCurrentLocation()
                 lat = location.latitude
@@ -136,7 +161,7 @@
     }
 
     export function refreshWeather() {
-        weatherAPI.clearCache()
+        getWeatherAPI().clearCache()
         loadWeather()
     }
 
@@ -156,11 +181,22 @@
     </button>
 
     <div class="panel">
+        {#if widget?.config?.label?.trim()}
+            <div class="weather-label">{widget.config.label.trim()}</div>
+        {/if}
         {#if error}
             <div class="error">{error}</div>
         {:else if current}
-            <div class="temp">{current.temperature_2m}°</div>
-            <div class="description">{current.description}</div>
+            <div class="weather-header">
+                <div>
+                    <div class="temp">{current.temperature_2m}°</div>
+                    <div class="description">{current.description}</div>
+                </div>
+                <WeatherIcon
+                    weatherCode={current.weather_code}
+                    isDay={current.is_day === 1}
+                />
+            </div>
             <br />
             <div class="stats">
                 <div class="col">
@@ -236,10 +272,23 @@
 
 <style>
     .panel-wrapper {
-        flex-shrink: 0;
+        flex: 1 1 min(18rem, 100%);
+        max-width: 100%;
     }
     .panel-wrapper.expand {
         flex-grow: 1;
+    }
+    .weather-label {
+        color: var(--txt-3);
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+    }
+    .weather-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1.5rem;
+        padding-right: 1rem;
     }
     .temp {
         font-size: 2rem;

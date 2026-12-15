@@ -5,14 +5,21 @@
         saveSettings,
         settings,
         resetSettings,
+        normalizeSettings,
     } from '../stores/settings-store.svelte.js'
+    import {
+        WIDGET_CATALOG,
+        WIDGET_WIDTHS,
+        getWidgetMeta,
+        createWidgetInstance,
+        isPrimaryWidgetOfType,
+    } from '../config/widgets.js'
     import {
         themeNames,
         themes,
         defaultCustomColors,
     } from '../config/themes.js'
     import RadioButton from './ui/RadioButton.svelte'
-    import Checkbox from './ui/Checkbox.svelte'
     import { createTaskBackend } from '../backends/index.js'
     import { isChrome } from '../utils/browser-detect.js'
     import {
@@ -162,7 +169,7 @@
         reader.onload = (e) => {
             try {
                 const imported = JSON.parse(e.target.result)
-                Object.assign(settings, imported)
+                Object.assign(settings, normalizeSettings(imported))
                 saveSettings(settings)
             } catch (err) {
                 alert('failed to import settings: invalid json file')
@@ -308,6 +315,102 @@
             clearTimeout(locationErrorTimeout)
         }
     })
+
+    let showAddWidget = $state(false)
+    let editingWidgetId = $state(null)
+
+    const CONFIGURABLE_WIDGET_TYPES = new Set([
+        'datetime',
+        'weather',
+        'tasks',
+        'links',
+        'solar',
+        'scratchpad',
+        'pomodoro',
+        'calendar',
+        'custom',
+    ])
+
+    function widgetSummary(widget) {
+        const meta = getWidgetMeta(widget.type)
+        const base = meta?.name || widget.type
+        const detail =
+            widget.config?.title?.trim() || widget.config?.label?.trim()
+        return detail ? `${base} · ${detail}` : base
+    }
+
+    function addWidget(type) {
+        const isPrimaryLinks =
+            type === 'links' && !settings.widgets.some((w) => w.type === 'links')
+        const instance = createWidgetInstance(
+            type,
+            isPrimaryLinks ? { config: { links: [] } } : {}
+        )
+        settings.widgets = [...settings.widgets, instance]
+        showAddWidget = false
+        if (type === 'custom') {
+            editingWidgetId = instance.id
+        }
+    }
+
+    function duplicateWidget(widget, index) {
+        const primary = isPrimaryWidgetOfType(settings.widgets, widget)
+        const clonedConfig = structuredClone(
+            $state.snapshot(widget.config || {})
+        )
+        if (widget.type === 'links' && primary) {
+            clonedConfig.links = structuredClone($state.snapshot(settings.links))
+        }
+        const copy = createWidgetInstance(widget.type, {
+            width: widget.width,
+            config: clonedConfig,
+        })
+        const next = [...settings.widgets]
+        next.splice(index + 1, 0, copy)
+        settings.widgets = next
+    }
+
+    function removeWidget(id) {
+        settings.widgets = settings.widgets.filter((w) => w.id !== id)
+        if (editingWidgetId === id) {
+            editingWidgetId = null
+        }
+    }
+
+    function moveWidget(index, delta) {
+        const target = index + delta
+        if (target < 0 || target >= settings.widgets.length) return
+        const next = [...settings.widgets]
+        const [item] = next.splice(index, 1)
+        next.splice(target, 0, item)
+        settings.widgets = next
+    }
+
+    function cycleWidgetWidth(widget) {
+        const currentIdx = WIDGET_WIDTHS.indexOf(widget.width || 'auto')
+        widget.width = WIDGET_WIDTHS[(currentIdx + 1) % WIDGET_WIDTHS.length]
+    }
+
+    function toggleWidgetConfig(id) {
+        editingWidgetId = editingWidgetId === id ? null : id
+    }
+
+    function addWidgetLink(widget) {
+        const existing = Array.isArray(widget.config.links)
+            ? widget.config.links
+            : []
+        widget.config.links = [
+            ...existing,
+            { title: '', url: '', icon: '', hotkey: '' },
+        ]
+    }
+
+    function removeWidgetLink(widget, linkIndex) {
+        const existing = Array.isArray(widget.config.links)
+            ? widget.config.links
+            : []
+        widget.config.links = existing.filter((_, i) => i !== linkIndex)
+    }
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
@@ -330,16 +433,355 @@
 
         <div class="content">
             <div class="group">
-                <div class="setting-label">widgets</div>
-                <div class="checkbox-group">
-                    <Checkbox bind:checked={settings.showSearch}>search</Checkbox>
-                    <Checkbox bind:checked={settings.showClock}>datetime</Checkbox>
-                    <Checkbox bind:checked={settings.showStats}>stats</Checkbox>
-                    <Checkbox bind:checked={settings.showWeather}
-                        >weather</Checkbox
+                <div class="widgets-header">
+                    <div class="setting-label">widgets</div>
+                    <button
+                        class="add-btn"
+                        onclick={() => (showAddWidget = !showAddWidget)}
                     >
-                    <Checkbox bind:checked={settings.showTasks}>tasks</Checkbox>
-                    <Checkbox bind:checked={settings.showLinks}>links</Checkbox>
+                        <span class="bracket">[</span><span class="action-text"
+                            >{showAddWidget ? 'close' : '+ add widget'}</span
+                        ><span class="bracket">]</span>
+                    </button>
+                </div>
+
+                {#if showAddWidget}
+                    <div class="widget-catalog">
+                        {#each WIDGET_CATALOG as entry}
+                            <button
+                                type="button"
+                                class="catalog-item"
+                                onclick={() => addWidget(entry.type)}
+                            >
+                                <span class="catalog-name">{entry.name}</span>
+                                <span class="catalog-desc"
+                                    >{entry.description}</span
+                                >
+                            </button>
+                        {/each}
+                    </div>
+                {/if}
+
+                <div class="widgets-list">
+                    {#each settings.widgets as widget, index (widget.id)}
+                        {@const primary = isPrimaryWidgetOfType(
+                            settings.widgets,
+                            widget
+                        )}
+                        <div class="widget-item">
+                            <div class="widget-row">
+                                <span class="widget-name"
+                                    >{widgetSummary(widget)}</span
+                                >
+                                <div class="widget-actions">
+                                    <button
+                                        type="button"
+                                        title="move up"
+                                        disabled={index === 0}
+                                        onclick={() => moveWidget(index, -1)}
+                                        >↑</button
+                                    >
+                                    <button
+                                        type="button"
+                                        title="move down"
+                                        disabled={index ===
+                                            settings.widgets.length - 1}
+                                        onclick={() => moveWidget(index, 1)}
+                                        >↓</button
+                                    >
+                                    <button
+                                        type="button"
+                                        title="cycle width (auto / half / full)"
+                                        onclick={() =>
+                                            cycleWidgetWidth(widget)}
+                                        >[{widget.width || 'auto'}]</button
+                                    >
+                                    <button
+                                        type="button"
+                                        title="duplicate widget"
+                                        onclick={() =>
+                                            duplicateWidget(widget, index)}
+                                        >[dup]</button
+                                    >
+                                    {#if CONFIGURABLE_WIDGET_TYPES.has(widget.type)}
+                                        <button
+                                            type="button"
+                                            title="configure widget"
+                                            onclick={() =>
+                                                toggleWidgetConfig(widget.id)}
+                                            >[{editingWidgetId === widget.id
+                                                ? 'done'
+                                                : 'edit'}]</button
+                                        >
+                                    {/if}
+                                    <button
+                                        type="button"
+                                        class="remove-btn"
+                                        title="remove widget"
+                                        onclick={() => removeWidget(widget.id)}
+                                        >x</button
+                                    >
+                                </div>
+                            </div>
+
+                            {#if editingWidgetId === widget.id}
+                                <div class="widget-config">
+                                    {#if widget.type === 'datetime'}
+                                        <div class="split">
+                                            <div class="col">
+                                                <label
+                                                    for="cfg-label-{widget.id}"
+                                                    >label</label
+                                                >
+                                                <input
+                                                    id="cfg-label-{widget.id}"
+                                                    type="text"
+                                                    bind:value={
+                                                        widget.config.label
+                                                    }
+                                                    placeholder="optional"
+                                                />
+                                            </div>
+                                            <div class="col">
+                                                <label for="cfg-tz-{widget.id}"
+                                                    >timezone</label
+                                                >
+                                                <input
+                                                    id="cfg-tz-{widget.id}"
+                                                    type="text"
+                                                    bind:value={
+                                                        widget.config.timeZone
+                                                    }
+                                                    placeholder="local (e.g. America/New_York)"
+                                                />
+                                            </div>
+                                        </div>
+                                    {:else if widget.type === 'weather' || widget.type === 'solar'}
+                                        <div class="split">
+                                            <div class="col">
+                                                <label
+                                                    for="cfg-label-{widget.id}"
+                                                    >label</label
+                                                >
+                                                <input
+                                                    id="cfg-label-{widget.id}"
+                                                    type="text"
+                                                    bind:value={
+                                                        widget.config.label
+                                                    }
+                                                    placeholder="optional"
+                                                />
+                                            </div>
+                                            <div class="col">
+                                                <label for="cfg-lat-{widget.id}"
+                                                    >lat</label
+                                                >
+                                                <input
+                                                    id="cfg-lat-{widget.id}"
+                                                    type="number"
+                                                    step="0.01"
+                                                    bind:value={
+                                                        widget.config.latitude
+                                                    }
+                                                    placeholder="global"
+                                                />
+                                            </div>
+                                            <div class="col">
+                                                <label for="cfg-lon-{widget.id}"
+                                                    >lon</label
+                                                >
+                                                <input
+                                                    id="cfg-lon-{widget.id}"
+                                                    type="number"
+                                                    step="0.01"
+                                                    bind:value={
+                                                        widget.config.longitude
+                                                    }
+                                                    placeholder="global"
+                                                />
+                                            </div>
+                                        </div>
+                                    {:else if widget.type === 'tasks'}
+                                        <label for="cfg-label-{widget.id}"
+                                            >label</label
+                                        >
+                                        <input
+                                            id="cfg-label-{widget.id}"
+                                            type="text"
+                                            bind:value={widget.config.label}
+                                            placeholder={primary
+                                                ? 'uses main task backend'
+                                                : 'local list name'}
+                                        />
+                                    {:else if widget.type === 'links'}
+                                        {#if primary}
+                                            <div class="config-hint">
+                                                uses the main links list below
+                                            </div>
+                                        {:else}
+                                            <div class="links-header">
+                                                <span class="config-hint"
+                                                    >custom links list</span
+                                                >
+                                                <button
+                                                    type="button"
+                                                    onclick={() =>
+                                                        addWidgetLink(widget)}
+                                                    >add link</button
+                                                >
+                                            </div>
+                                            {#each widget.config.links || [] as wlink, lidx}
+                                                <div class="sub-link-row">
+                                                    <input
+                                                        type="text"
+                                                        bind:value={wlink.title}
+                                                        placeholder="title"
+                                                    />
+                                                    <input
+                                                        type="url"
+                                                        bind:value={wlink.url}
+                                                        placeholder="https://..."
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        bind:value={wlink.icon}
+                                                        placeholder="icon slug"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        class="remove-btn"
+                                                        onclick={() =>
+                                                            removeWidgetLink(
+                                                                widget,
+                                                                lidx
+                                                            )}>x</button
+                                                    >
+                                                </div>
+                                            {/each}
+                                        {/if}
+                                    {:else if widget.type === 'scratchpad'}
+                                        <label for="cfg-title-{widget.id}"
+                                            >title</label
+                                        >
+                                        <input
+                                            id="cfg-title-{widget.id}"
+                                            type="text"
+                                            bind:value={widget.config.title}
+                                            placeholder="notes"
+                                        />
+                                    {:else if widget.type === 'pomodoro'}
+                                        <div class="split">
+                                            <div class="col">
+                                                <label
+                                                    for="cfg-work-{widget.id}"
+                                                    >focus (min)</label
+                                                >
+                                                <input
+                                                    id="cfg-work-{widget.id}"
+                                                    type="number"
+                                                    min="1"
+                                                    max="180"
+                                                    bind:value={
+                                                        widget.config
+                                                            .workMinutes
+                                                    }
+                                                />
+                                            </div>
+                                            <div class="col">
+                                                <label
+                                                    for="cfg-break-{widget.id}"
+                                                    >break (min)</label
+                                                >
+                                                <input
+                                                    id="cfg-break-{widget.id}"
+                                                    type="number"
+                                                    min="1"
+                                                    max="60"
+                                                    bind:value={
+                                                        widget.config
+                                                            .breakMinutes
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                    {:else if widget.type === 'calendar'}
+                                        <div class="setting-label">
+                                            week starts
+                                        </div>
+                                        <div class="radio-group">
+                                            <RadioButton
+                                                bind:group={
+                                                    widget.config.weekStart
+                                                }
+                                                value="monday"
+                                                >monday</RadioButton
+                                            >
+                                            <RadioButton
+                                                bind:group={
+                                                    widget.config.weekStart
+                                                }
+                                                value="sunday"
+                                                >sunday</RadioButton
+                                            >
+                                        </div>
+                                    {:else if widget.type === 'custom'}
+                                        <div class="split">
+                                            <div class="col">
+                                                <label
+                                                    for="cfg-title-{widget.id}"
+                                                    >title</label
+                                                >
+                                                <input
+                                                    id="cfg-title-{widget.id}"
+                                                    type="text"
+                                                    bind:value={
+                                                        widget.config.title
+                                                    }
+                                                    placeholder="optional"
+                                                />
+                                            </div>
+                                            <div class="col font-weight-col">
+                                                <label for="cfg-h-{widget.id}"
+                                                    >height</label
+                                                >
+                                                <input
+                                                    id="cfg-h-{widget.id}"
+                                                    type="number"
+                                                    min="48"
+                                                    max="800"
+                                                    bind:value={
+                                                        widget.config.height
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                        <label
+                                            class="cfg-sublabel"
+                                            for="cfg-html-{widget.id}"
+                                            >html</label
+                                        >
+                                        <textarea
+                                            id="cfg-html-{widget.id}"
+                                            bind:value={widget.config.html}
+                                            rows="4"
+                                            placeholder="<div>...</div>"
+                                        ></textarea>
+                                        <label
+                                            class="cfg-sublabel"
+                                            for="cfg-css-{widget.id}"
+                                            >css</label
+                                        >
+                                        <textarea
+                                            id="cfg-css-{widget.id}"
+                                            bind:value={widget.config.css}
+                                            rows="4"
+                                            placeholder="color: var(--txt-1);"
+                                        ></textarea>
+                                    {/if}
+                                </div>
+                            {/if}
+                        </div>
+                    {/each}
                 </div>
             </div>
             <div class="group">
@@ -1166,5 +1608,96 @@
     input[type='text'].color-text {
         font-size: 0.875rem;
         color: inherit;
+    }
+    .widgets-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 0.5rem;
+    }
+    .widgets-header .setting-label {
+        margin-bottom: 0;
+    }
+    .widget-catalog {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        padding: 0.5rem;
+        background: var(--bg-2);
+        border: 2px solid var(--bg-3);
+    }
+    .catalog-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        padding: 0.5rem;
+        border: 2px solid var(--bg-3);
+        background: var(--bg-1);
+        gap: 0.15rem;
+    }
+    .catalog-item:hover {
+        border-color: var(--txt-4);
+    }
+    .catalog-name {
+        color: var(--txt-1);
+    }
+    .catalog-desc {
+        color: var(--txt-3);
+        font-size: 0.75rem;
+    }
+    .widgets-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .widget-item {
+        border: 2px solid var(--bg-3);
+        background: var(--bg-2);
+        padding: 0.5rem 0.75rem;
+    }
+    .widget-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .widget-name {
+        color: var(--txt-1);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .widget-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5ch;
+        flex-shrink: 0;
+    }
+    .widget-actions button:disabled {
+        opacity: 0.35;
+    }
+    .widget-config {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--bg-3);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .cfg-sublabel {
+        margin-top: 0.25rem;
+        display: block;
+    }
+    .config-hint {
+        color: var(--txt-3);
+        font-size: 0.875rem;
+    }
+    .sub-link-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
     }
 </style>

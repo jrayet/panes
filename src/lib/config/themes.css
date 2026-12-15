@@ -71,6 +71,7 @@
     --bg-1: #282828;
     --bg-2: #3c3836;
     --bg-3: #504945;
+    --panel-border: #665c54;
     --txt-1: #ebdbb2;
     --txt-2: #d5c4a1;
     --txt-3: #928374;
@@ -87,4 +88,42 @@
     --txt-3: #7a8478;
     --txt-4: #a7c080;
     --txt-err: #e67e80;
+}
+
+:root.theme-ivory {
+    --bg-1: #faf9f5;
+    --bg-2: #f0eee6;
+    --bg-3: #e0ddd2;
+    --panel-border: #c9c4b5;
+    --txt-1: #262624;
+    --txt-2: #3d3d3a;
+    --txt-3: #83827d;
+    --txt-4: #d97757;
+    --txt-err: #c43d3d;
+}
+
+:root.theme-auto {
+    --bg-1: #282828;
+    --bg-2: #3c3836;
+    --bg-3: #504945;
+    --panel-border: #665c54;
+    --txt-1: #ebdbb2;
+    --txt-2: #d5c4a1;
+    --txt-3: #928374;
+    --txt-4: #fabd2f;
+    --txt-err: #fb4934;
+}
+
+@media (prefers-color-scheme: light) {
+    :root.theme-auto {
+        --bg-1: #faf9f5;
+        --bg-2: #f0eee6;
+        --bg-3: #e0ddd2;
+        --panel-border: #c9c4b5;
+        --txt-1: #262624;
+        --txt-2: #3d3d3a;
+        --txt-3: #83827d;
+        --txt-4: #d97757;
+        --txt-err: #c43d3d;
+    }
 }

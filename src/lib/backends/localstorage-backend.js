@@ -4,9 +4,9 @@ import TaskBackend from './task-backend.js'
  * LocalStorage-based task backend for offline task management
  */
 class LocalStorageBackend extends TaskBackend {
-    constructor(config) {
+    constructor(config = {}) {
         super(config)
-        this.dataKey = 'local_tasks'
+        this.dataKey = config.dataKey || 'local_tasks'
         this.data = this.loadData()
     }
 

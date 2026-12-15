@@ -1,4 +1,9 @@
 import { defaultCustomColors } from '../config/themes.js'
+import {
+    createDefaultWidgets,
+    migrateWidgetsFromFlags,
+    sanitizeWidgets,
+} from '../config/widgets.js'
 
 function detectFormatPreferences() {
     try {
@@ -24,7 +29,7 @@ function detectFormatPreferences() {
 let defaultSettings = {
     font: 'Geist Mono Variable',
     fontWeight: 400,
-    currentTheme: 'default',
+    currentTheme: 'auto',
     tabTitle: '~',
     taskBackend: 'local',
     todoistApiToken: '',
@@ -135,6 +140,7 @@ let defaultSettings = {
     customThemeColors: { ...defaultCustomColors },
     pingUrl: 'https://www.google.com/generate_204',
     customCSS: '',
+    widgets: createDefaultWidgets(),
     showSearch: true,
     showClock: true,
     showStats: true,
@@ -143,36 +149,56 @@ let defaultSettings = {
     showLinks: true,
 }
 
+export function normalizeSettings(parsed) {
+    if (!parsed || typeof parsed !== 'object') {
+        const detected = detectFormatPreferences()
+        return {
+            ...defaultSettings,
+            ...detected,
+            widgets: createDefaultWidgets(),
+        }
+    }
+
+    const merged = { ...defaultSettings, ...parsed }
+    if (!merged.customThemeColors) {
+        merged.customThemeColors = { ...defaultCustomColors }
+    }
+    if (parsed.font === 'JetBrains Mono') {
+        merged.font = defaultSettings.font
+    }
+    // migrate old showLinkIcons boolean to linkIconMode
+    if ('showLinkIcons' in parsed) {
+        merged.linkIconMode =
+            parsed.showLinkIcons === false ? 'arrow' : 'icons'
+        delete merged.showLinkIcons
+    }
+    // migrate links to add hotkey field
+    if (Array.isArray(merged.links)) {
+        merged.links = merged.links.map((link) => ({
+            ...link,
+            hotkey: link.hotkey ?? '',
+        }))
+    }
+    // migrate boolean show* flags to ordered widgets array if missing
+    if (!Array.isArray(parsed.widgets)) {
+        merged.widgets = migrateWidgetsFromFlags(parsed)
+    } else {
+        merged.widgets = sanitizeWidgets(parsed.widgets)
+    }
+    return merged
+}
+
 function loadSettings() {
     try {
         const stored = localStorage.getItem('settings')
         if (stored) {
-            const parsed = JSON.parse(stored)
-            const merged = { ...defaultSettings, ...parsed }
-            if (!merged.customThemeColors) {
-                merged.customThemeColors = { ...defaultCustomColors }
-            }
-            // migrate old showLinkIcons boolean to linkIconMode
-            if ('showLinkIcons' in parsed) {
-                merged.linkIconMode =
-                    parsed.showLinkIcons === false ? 'arrow' : 'icons'
-                delete merged.showLinkIcons
-            }
-            // migrate links to add hotkey field
-            if (merged.links) {
-                merged.links = merged.links.map((link) => ({
-                    ...link,
-                    hotkey: link.hotkey ?? '',
-                }))
-            }
-            return merged
+            return normalizeSettings(JSON.parse(stored))
         }
     } catch (error) {
         console.error('failed to load settings from localStorage:', error)
     }
 
-    const detected = detectFormatPreferences()
-    return { ...defaultSettings, ...detected }
+    return normalizeSettings(null)
 }
 
 export function saveSettings(settings) {

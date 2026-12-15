@@ -2,20 +2,28 @@
     import { settings } from '../stores/settings-store.svelte.js'
     import { isValidSlug } from '../utils/link-icons.js'
 
+    let { widget = null, primary = true, class: className = '' } = $props()
+
+    const linkList = $derived(
+        !primary && Array.isArray(widget?.config?.links)
+            ? widget.config.links
+            : settings.links
+    )
+
     const columns = $derived.by(() => {
         const result = []
         const linksPerColumn = Math.max(
             1,
             parseInt(settings.linksPerColumn) || 1
         )
-        for (let i = 0; i < settings.links.length; i += linksPerColumn) {
-            result.push(settings.links.slice(i, i + linksPerColumn))
+        for (let i = 0; i < linkList.length; i += linksPerColumn) {
+            result.push(linkList.slice(i, i + linksPerColumn))
         }
         return result
     })
 </script>
 
-<div class="panel-wrapper">
+<div class="panel-wrapper {className}">
     <div class="panel-label">links</div>
     <div class="panel">
         {#each columns as column}
@@ -37,13 +45,13 @@
                                 <span class="prefix">></span>
                             {/if}
                         {/if}
-                        {#if settings.linkHotkeys && settings.linkHotkeyPosition === 'left'}
+                        {#if primary && settings.linkHotkeys && settings.linkHotkeyPosition === 'left'}
                             <span class="hotkey" class:empty={!link.hotkey}
                                 >{link.hotkey ? `[${link.hotkey}]` : ''}</span
                             >
                         {/if}
                         <span class="title">{link.title}</span>
-                        {#if settings.linkHotkeys && link.hotkey && settings.linkHotkeyPosition === 'right'}
+                        {#if primary && settings.linkHotkeys && link.hotkey && settings.linkHotkeyPosition === 'right'}
                             <span class="hotkey right">[{link.hotkey}]</span>
                         {/if}
                     </a>
@@ -56,6 +64,7 @@
 <style>
     .panel {
         display: flex;
+        flex-wrap: wrap;
         gap: 1.5rem;
     }
     .column {

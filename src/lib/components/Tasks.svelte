@@ -14,6 +14,8 @@
         stripProjectMatch,
     } from '../utils/project-matcher.js'
 
+    let { widget = null, primary = true, class: className = '' } = $props()
+
     let api = null
     let tasks = $state([])
     let availableProjects = $state([])
@@ -22,12 +24,13 @@
     let initialLoad = $state(true)
     let previousToken = $state(null)
     let previousBackend = $state(null)
+    let effectiveBackend = $derived(primary ? settings.taskBackend : 'local')
     let taskCount = $derived(tasks.filter((task) => !task.checked).length)
     let taskLabel = $derived(taskCount === 1 ? 'task' : 'tasks')
     let backendUrl = $derived.by(() => {
-        if (settings.taskBackend === 'todoist')
+        if (effectiveBackend === 'todoist')
             return 'https://app.todoist.com/app'
-        if (settings.taskBackend === 'google-tasks')
+        if (effectiveBackend === 'google-tasks')
             return 'https://tasks.google.com'
         return null
     })
@@ -97,30 +100,8 @@
         }
     }
 
-    function handleGlobalKeydown(event) {
-        if (settings.linkHotkeys) return
-
-        const activeElement = document.activeElement
-        const isInputFocused =
-            activeElement?.tagName === 'INPUT' ||
-            activeElement?.tagName === 'TEXTAREA' ||
-            (activeElement instanceof HTMLElement &&
-                activeElement.isContentEditable)
-
-        if (
-            addTaskComponent &&
-            !isInputFocused &&
-            event.key.length === 1 &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey
-        ) {
-            addTaskComponent.focus()
-        }
-    }
-
     $effect(() => {
-        const backend = settings.taskBackend
+        const backend = effectiveBackend
         const token = settings.todoistApiToken
         const googleSignedIn = settings.googleTasksSignedIn
 
@@ -169,7 +150,17 @@
         }
 
         try {
-            const config = backend === 'google-tasks' ? undefined : { token }
+            const config =
+                backend === 'google-tasks'
+                    ? undefined
+                    : backend === 'local'
+                      ? {
+                            dataKey:
+                                !primary && widget?.id
+                                    ? `local_tasks_${widget.id}`
+                                    : 'local_tasks',
+                        }
+                      : { token }
             api = createTaskBackend(backend, config)
 
             if (clearLocalData) {
@@ -385,7 +376,7 @@
     }
 
     onMount(() => {
-        initializeAPI(settings.taskBackend, settings.todoistApiToken)
+        initializeAPI(effectiveBackend, settings.todoistApiToken)
         document.addEventListener('visibilitychange', handleVisibilityChange)
     })
 
@@ -394,9 +385,7 @@
     })
 </script>
 
-<svelte:window onkeydown={handleGlobalKeydown} />
-
-<div class="panel-wrapper">
+<div class="panel-wrapper {className}">
     <button
         class="widget-label"
         onclick={() => loadTasks(true)}
@@ -409,6 +398,11 @@
             <div class="error">{error}</div>
         {:else}
             <div class="widget-header">
+                {#if widget?.config?.label?.trim()}
+                    <span class="task-list-label"
+                        >{widget.config.label.trim()}</span
+                    >
+                {/if}
                 {#if backendUrl}
                     <a
                         href={backendUrl}
@@ -501,8 +495,12 @@
 
 <style>
     .panel-wrapper {
-        flex: 1;
-        min-width: 24rem;
+        flex: 1 1 min(18rem, 100%);
+        min-width: 0;
+        max-width: 100%;
+    }
+    .task-list-label {
+        color: var(--txt-3);
     }
     .widget-header {
         display: flex;

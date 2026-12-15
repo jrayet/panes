@@ -2,7 +2,7 @@
     import { onMount, onDestroy } from 'svelte'
     import { settings } from '../stores/settings-store.svelte.js'
 
-    let { class: className = '' } = $props()
+    let { widget = null, class: className = '' } = $props()
 
     let loadTime = $state(0)
     let latency = $state(null)
@@ -124,6 +124,10 @@
 </div>
 
 <style>
+    .panel-wrapper {
+        flex: 1 1 min(11rem, 100%);
+        max-width: 100%;
+    }
     .panel-wrapper.expand {
         flex-grow: 1;
     }

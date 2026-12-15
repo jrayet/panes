@@ -3,6 +3,14 @@
 // Preview colors are used for the theme selector UI
 
 export const themes = {
+    auto: {
+        displayName: 'auto (system)',
+        preview: {
+            bg: '#faf9f5',
+            accent: '#d97757',
+            text: '#282828',
+        },
+    },
     default: {
         displayName: 'default',
         preview: {
@@ -67,6 +75,14 @@ export const themes = {
             text: 'hsl(41, 20%, 65%)',
         },
     },
+    ivory: {
+        displayName: 'ivory',
+        preview: {
+            bg: '#faf9f5',
+            accent: '#d97757',
+            text: '#3d3d3a',
+        },
+    },
     custom: {
         displayName: 'custom',
         preview: null, // preview comes from settings.customThemeColors
@@ -86,4 +102,4 @@ export const defaultCustomColors = {
     txtErr: '#d6809c',
 }
 
-export const defaultTheme = 'default'
+export const defaultTheme = 'auto'
