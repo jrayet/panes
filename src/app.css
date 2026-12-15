@@ -70,22 +70,7 @@ button {
 
 .panel-label,
 .widget-label {
-    position: absolute;
-    top: -12px;
-    left: 10px;
-    background-color: var(--bg-1);
-    color: var(--txt-4);
-    padding: 0 4px;
-    z-index: 10;
-}
-
-.widget-label:hover:not(:disabled) {
-    color: var(--txt-3);
-}
-
-.widget-label:disabled {
-    cursor: default;
-    color: var(--txt-4);
+    display: none;
 }
 
 a {

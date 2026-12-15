@@ -332,6 +332,7 @@
             <div class="group">
                 <div class="setting-label">widgets</div>
                 <div class="checkbox-group">
+                    <Checkbox bind:checked={settings.showSearch}>search</Checkbox>
                     <Checkbox bind:checked={settings.showClock}>datetime</Checkbox>
                     <Checkbox bind:checked={settings.showStats}>stats</Checkbox>
                     <Checkbox bind:checked={settings.showWeather}

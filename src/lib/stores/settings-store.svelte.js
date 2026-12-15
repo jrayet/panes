@@ -135,6 +135,7 @@ let defaultSettings = {
     customThemeColors: { ...defaultCustomColors },
     pingUrl: 'https://www.google.com/generate_204',
     customCSS: '',
+    showSearch: true,
     showClock: true,
     showStats: true,
     showWeather: true,

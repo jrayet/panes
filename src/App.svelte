@@ -5,6 +5,7 @@
     import { defaultTheme, defaultCustomColors } from './lib/config/themes.js'
     import Clock from './lib/components/Clock.svelte'
     import Links from './lib/components/Links.svelte'
+    import Search from './lib/components/Search.svelte'
     import Settings from './lib/components/Settings.svelte'
     import Stats from './lib/components/Stats.svelte'
     import Tasks from './lib/components/Tasks.svelte'
@@ -14,6 +15,7 @@
     import iconSvg from '/public/icon.svg?raw'
 
     let showSettings = $state(false)
+    let searchRef = $state(null)
 
     // Check if Google Tasks is available (Chrome only)
     const googleTasksAvailable = isChrome()
@@ -37,7 +39,6 @@
 
     function handleGlobalKeydown(event) {
         if (showSettings) return
-        if (!settings.linkHotkeys) return
         if (event.ctrlKey || event.altKey || event.metaKey) return
 
         const target = event.target
@@ -46,6 +47,14 @@
                               target.isContentEditable
 
         if (isTypingField) return
+
+        if (event.key === '/' && settings.showSearch) {
+            event.preventDefault()
+            searchRef?.focus()
+            return
+        }
+
+        if (!settings.linkHotkeys) return
 
         const link = settings.links.find((l) => l.hotkey === event.key)
         if (link && link.url) {
@@ -139,6 +148,9 @@
 
 <main>
     <div class="container">
+        {#if settings.showSearch}
+            <Search bind:this={searchRef} />
+        {/if}
         {#if settings.showClock || settings.showStats}
             <div class="top">
                 {#if settings.showClock}
