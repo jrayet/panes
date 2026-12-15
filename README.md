@@ -1,4 +1,4 @@
-# re-start
+# panes
 
 a tui-style browser startpage paired with a matching pure-css Safari user stylesheet for DuckDuckGo, built with Svelte. Forked and heavily customized from [refact0r/re-start](https://github.com/refact0r/re-start).
 
