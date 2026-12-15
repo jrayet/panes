@@ -4,13 +4,7 @@ a tui-style browser startpage paired with a matching pure-css Safari user styles
 
 **live page:** <https://jrayet.github.io/re-start/>
 
-<!-- Replace or add screenshots under files/ -->
-<!--
-![startpage light](files/startpage-light.png)
-![startpage dark](files/startpage-dark.png)
-![duckduckgo results](files/ddg-results.png)
-![duckduckgo images](files/ddg-images.png)
--->
+<img width="1732" height="1078" alt="Screenshot 2026-12-15 at 17 56 01" src="https://github.com/user-attachments/assets/e29c8fcc-b700-42ae-bc6f-5d2a6c79f528" /><img width="1776" height="1122" alt="Screenshot 2026-12-15 at 17 53 39" src="https://github.com/user-attachments/assets/2c9b9ff1-082c-41f0-8c9a-771c3d67f602" /><img width="1776" height="1122" alt="Screenshot 2026-12-15 at 17 54 17" src="https://github.com/user-attachments/assets/082ed5d7-cca7-4c40-a8da-c16ba2eee3a3" /><img width="1776" height="1122" alt="Screenshot 2026-12-15 at 17 54 41" src="https://github.com/user-attachments/assets/f09c8595-62de-4c7a-b840-1063782d183d" />
 
 ## what's included
 
